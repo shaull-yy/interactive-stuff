@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הסתברות 01 (יא 3 יחידות)</title>
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      window.mermaid = mermaid;
+      mermaid.initialize({ startOnLoad: false, suppressErrorRendering: true });
+    </script>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+            min-height: 100vh;
+            color: #333; 
+            padding: 20px; 
+            max-width: 650px; 
+            margin: auto; 
+            line-height: 1.6;
+        }
+        
+        .card { 
+            background: linear-gradient(120deg, #f6d365 0%, #fda085 100%); 
+            padding: 25px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15); 
+            margin-bottom: 30px; 
+            border-top: 5px solid #e67e22; 
+        }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+        .form-group input { 
+            width: 90%; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 6px; 
+            font-size: 16px; 
+            font-family: inherit;
+        }
+        .error-message { color: #c0392b; font-weight: bold; font-size: 0.9em; display: none; margin-top: 5px; }
+        .metadata-text { font-size: 0.95em; color: #555; margin-bottom: 20px; font-weight: bold; }
+        .dev-badge { background-color: #e74c3c; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; margin-right: 10px; }
+        
+        h2 { color: #2c3e50; margin-top: 0; font-size: 1.4em; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 10px; }
+        p.question-text { font-size: 1.1em; font-weight: 500; }
+        
+        .diagram-container { text-align: center; margin: 20px 0; direction: ltr; }
+        
+        .choices-wrapper { margin-bottom: 15px; }
+        .choices-wrapper label { margin-right: 8px; font-size: 1.05em; cursor: pointer; }
+        .choices-wrapper input[type="radio"] { transform: scale(1.2); cursor: pointer; margin-bottom: 12px; }
+        
+        button { 
+            background-color: #2c3e50; 
+            color: white; 
+            border: none; 
+            padding: 10px 18px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 15px; 
+            font-weight: bold;
+            margin-top: 10px; 
+            margin-left: 8px; 
+            transition: background 0.2s, transform 0.1s; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        button:hover { background-color: #1a252f; }
+        button:active { transform: scale(0.98); }
+        button:disabled { background-color: #cccccc; cursor: not-allowed; box-shadow: none; color: #666; }
+        
+        .btn-hint { background-color: #8e44ad; } 
+        .btn-hint:hover { background-color: #732d91; }
+        .btn-solution { background-color: #27ae60; } 
+        .btn-solution:hover { background-color: #1e8449; }
+        
+        .btn-start, .btn-submit-all { 
+            background-color: #27ae60; 
+            width: 100%; 
+            font-size: 1.2em; 
+            padding: 15px; 
+            margin-top: 20px; 
+            margin-left: 0;
+        }
+        .btn-start:hover, .btn-submit-all:hover { background-color: #1e8449; }
+
+        .feedback-text { font-weight: bold; margin-top: 10px; min-height: 24px; }
+        
+        .hint-box, .solution-box { 
+            background-color: rgba(255, 255, 255, 0.6); 
+            color: #333; 
+            padding: 15px; 
+            border-radius: 4px; 
+            display: none; 
+            margin-top: 15px;
+        }
+        .hint-box { border-right: 5px solid #8e44ad; }
+        .solution-box { border-right: 5px solid #27ae60; }
+
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .question-counter { font-weight: bold; font-size: 1.1em; color: #2c3e50; }
+        .question-card { display: none; }
+
+        /* NEW: Beautiful Statistics Dashboard Styles */
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 10px;
+            text-align: center;
+        }
+        .stat-box {
+            flex: 1;
+            padding: 20px 5px;
+            border-radius: 12px;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .stat-success { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+        .stat-fail { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .stat-unanswered { background: linear-gradient(135deg, #95a5a6, #7f8c8d); }
+        .stat-value { font-size: 2.8em; font-weight: bold; line-height: 1; margin-bottom: 5px; }
+        .stat-label { font-size: 1.05em; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="registration-page" class="card">
+    <h2>
+        דף תרגילים: הסתברות 01 (יא 3 יחידות)
+        <span class="dev-badge">מצב פיתוח</span>
+    </h2>
+    <div class="metadata-text">
+        קוד תרגיל: 100-000-023.00
+    </div>
+
+    <div class="form-group">
+        <label>שם מלא *</label>
+        <input type="text" id="student_name" placeholder="הכנס שם מלא">
+        <div id="err_name" class="error-message">שדה חובה</div>
+    </div>
+
+    <div class="form-group">
+        <label>אימייל *</label>
+        <input type="email" id="student_email" placeholder="example@email.com" dir="ltr">
+        <div id="err_email" class="error-message">כתובת אימייל לא תקינה</div>
+    </div>
+
+    <div class="form-group">
+        <label>כיתה * (חובה אות ומספר, למשל יא5)</label>
+        <input type="text" id="student_class" placeholder="למשל: יא5">
+        <div id="err_class" class="error-message">הכיתה חייבת להכיל אותיות בעברית ומספרים</div>
+    </div>
+
+    <div class="form-group">
+        <label>שם בית ספר *</label>
+        <input type="text" id="student_school" value="">
+        <div id="err_school" class="error-message">שדה חובה</div>
+    </div>
+
+    <div class="form-group">
+        <label>עיר *</label>
+        <input type="text" id="student_city" value="כפר סבא">
+        <div id="err_city" class="error-message">שדה חובה</div>
+    </div>
+
+    <div class="form-group">
+        <label>תאריך ביצוע</label>
+        <input type="text" id="execution_date" readonly style="background-color: #eee; cursor: not-allowed;">
+    </div>
+
+    <button class="btn-start" onclick="validateAndStart()">התחל</button>
+</div>
+
+<div id="quiz-page" style="display: none;">
+  
+  <div id="questions-container">
+      
+        <div class="card question-card" id="q-card-0" data-correct="0" data-attempts="0">
+          
+          <h2>שאלה 1</h2> 
+          <p class="question-text">בכד יש 5 כדורים אדומים ו-3 כדורים כחולים. מוציאים באקראי 2 כדורים מהכד ללא החזרה. מהי ההסתברות להוציא לפחות כדור אחד אדום?</p>
+          
+          
+          
+          <div class="choices-wrapper" id="choices-0">
+            
+            
+              <input type="radio" id="choice_0_0" name="q_0" value="0"> 
+              <label for="choice_0_0"><span dir="ltr">25/28</span></label><br>
+            
+              <input type="radio" id="choice_0_1" name="q_0" value="1"> 
+              <label for="choice_0_1"><span dir="ltr">15/56</span></label><br>
+            
+              <input type="radio" id="choice_0_2" name="q_0" value="2"> 
+              <label for="choice_0_2"><span dir="ltr">3/28</span></label><br>
+            
+              <input type="radio" id="choice_0_3" name="q_0" value="3"> 
+              <label for="choice_0_3"><span dir="ltr">1/8</span></label><br>
+            
+          </div>
+          
+          <button id="submit-btn-0" onclick="checkAnswer('0')">בדוק תשובה</button>
+          
+          <div id="feedback-0" class="feedback-text"></div>
+
+          <button id="hint-btn-0" class="btn-hint" style="display: none;" onclick="showHint('0')">הצג רמז</button>
+          <button id="solution-btn-0" class="btn-solution" style="display: none;" onclick="showSolution('0')">הצג פיתרון מלא</button>
+          
+          <div id="hint-text-0" class="hint-box">
+            <strong>רמז:</strong> כדאי לחשב את המאורע המשלים: מהי ההסתברות לא להוציא אף כדור אדום (כלומר, שניהם כחולים)?
+            
+              <div class="diagram-container">
+                
+                  <div class="mermaid-safe" data-mermaid="graph TD
+    Start((התחלה)) --&gt;|5/8| R1(אדום)
+    Start --&gt;|3/8| B1(כחול)
+    R1 --&gt;|4/7| R2(אדום)
+    R1 --&gt;|3/7| B2(כחול)
+    B1 --&gt;|5/7| R3(אדום)
+    B1 --&gt;|2/7| B4(כחול)"></div>
+                
+              </div>
+            
+          </div>
+          
+          <div id="solution-text-0" class="solution-box">
+            <strong>פיתרון:</strong> ההסתברות להוציא כדור כחול ראשון היא 3/8. מכיוון שזה ללא החזרה, ההסתברות לכדור כחול שני היא 2/7. ההסתברות להוצאת שני כדורים כחולים היא (3/8) * (2/7) = 6/56 = 3/28. המאורע 'לפחות אחד אדום' הוא המשלים, ולכן החישוב הוא: 1 - 3/28 = 25/28.
+          </div>
+
+        </div>
+      
+        <div class="card question-card" id="q-card-1" data-correct="2" data-attempts="0">
+          
+          <h2>שאלה 2</h2> 
+          <p class="question-text">מטבע לא הוגן נופל על 'עץ' בהסתברות של 0.6 ועל 'פלי' בהסתברות של 0.4. זורקים את המטבע פעמיים. מהי ההסתברות שהמטבע ייפול על 'עץ' לכל היותר פעם אחת?</p>
+          
+          
+          
+          <div class="choices-wrapper" id="choices-1">
+            
+            
+              <input type="radio" id="choice_1_0" name="q_1" value="0"> 
+              <label for="choice_1_0"><span dir="ltr">0.36</span></label><br>
+            
+              <input type="radio" id="choice_1_1" name="q_1" value="1"> 
+              <label for="choice_1_1"><span dir="ltr">0.48</span></label><br>
+            
+              <input type="radio" id="choice_1_2" name="q_1" value="2"> 
+              <label for="choice_1_2"><span dir="ltr">0.64</span></label><br>
+            
+              <input type="radio" id="choice_1_3" name="q_1" value="3"> 
+              <label for="choice_1_3"><span dir="ltr">0.5</span></label><br>
+            
+          </div>
+          
+          <button id="submit-btn-1" onclick="checkAnswer('1')">בדוק תשובה</button>
+          
+          <div id="feedback-1" class="feedback-text"></div>
+
+          <button id="hint-btn-1" class="btn-hint" style="display: none;" onclick="showHint('1')">הצג רמז</button>
+          <button id="solution-btn-1" class="btn-solution" style="display: none;" onclick="showSolution('1')">הצג פיתרון מלא</button>
+          
+          <div id="hint-text-1" class="hint-box">
+            <strong>רמז:</strong> 'לכל היותר פעם אחת' כולל את המקרים: 0 פעמים עץ או פעם אחת עץ. ניתן גם לחשב באמצעות המאורע המשלים.
+            
+          </div>
+          
+          <div id="solution-text-1" class="solution-box">
+            <strong>פיתרון:</strong> המאורע המשלים ל'לכל היותר פעם אחת עץ' הוא המקרה בו המטבע נופל 'פעמיים עץ'. ההסתברות לפעמיים עץ היא 0.6 * 0.6 = 0.36. לכן, ההסתברות למאורע המבוקש היא 1 - 0.36 = 0.64.
+          </div>
+
+        </div>
+      
+        <div class="card question-card" id="q-card-2" data-correct="0" data-attempts="0">
+          
+          <h2>שאלה 3</h2> 
+          <p class="question-text">מפעל א' מייצר 40% מכלל המוצרים, ומפעל ב' מייצר 60% מהם. אחוז המוצרים הפגומים במפעל א' הוא 5%, ובמפעל ב' הוא 2%. בוחרים באקראי מוצר אחד מתוך כלל התוצרת. מהי ההסתברות שהמוצר פגום?</p>
+          
+          
+            <div class="diagram-container">
+              
+                <div class="mermaid-safe" data-mermaid="graph TD
+    Start((מוצר)) --&gt;|0.4| A(מפעל א)
+    Start --&gt;|0.6| B(מפעל ב)
+    A --&gt;|0.05| D1(פגום)
+    A --&gt;|0.95| G1(תקין)
+    B --&gt;|0.02| D2(פגום)
+    B --&gt;|0.98| G2(תקין)"></div>
+              
+            </div>
+          
+          
+          <div class="choices-wrapper" id="choices-2">
+            
+            
+              <input type="radio" id="choice_2_0" name="q_2" value="0"> 
+              <label for="choice_2_0"><span dir="ltr">0.032</span></label><br>
+            
+              <input type="radio" id="choice_2_1" name="q_2" value="1"> 
+              <label for="choice_2_1"><span dir="ltr">0.05</span></label><br>
+            
+              <input type="radio" id="choice_2_2" name="q_2" value="2"> 
+              <label for="choice_2_2"><span dir="ltr">0.07</span></label><br>
+            
+              <input type="radio" id="choice_2_3" name="q_2" value="3"> 
+              <label for="choice_2_3"><span dir="ltr">0.012</span></label><br>
+            
+          </div>
+          
+          <button id="submit-btn-2" onclick="checkAnswer('2')">בדוק תשובה</button>
+          
+          <div id="feedback-2" class="feedback-text"></div>
+
+          <button id="hint-btn-2" class="btn-hint" style="display: none;" onclick="showHint('2')">הצג רמז</button>
+          <button id="solution-btn-2" class="btn-solution" style="display: none;" onclick="showSolution('2')">הצג פיתרון מלא</button>
+          
+          <div id="hint-text-2" class="hint-box">
+            <strong>רמז:</strong> זהו עץ הסתברויות דו-שלבי: בשלב הראשון מתייחסים למפעל המייצר, ובשלב השני בודקים האם המוצר פגום או תקין.
+            
+          </div>
+          
+          <div id="solution-text-2" class="solution-box">
+            <strong>פיתרון:</strong> ישנם שני מסלולים המניבים מוצר פגום. מסלול ראשון - מפעל א' ומוצר פגום: 0.40 * 0.05 = 0.02. מסלול שני - מפעל ב' ומוצר פגום: 0.60 * 0.02 = 0.012. נחבר את ההסתברויות משני המסלולים: 0.02 + 0.012 = 0.032.
+          </div>
+
+        </div>
+      
+        <div class="card question-card" id="q-card-3" data-correct="0" data-attempts="0">
+          
+          <h2>שאלה 4</h2> 
+          <p class="question-text">זורקים קוביית משחק הוגנת (בעלת 6 פאות) פעמיים. מהי ההסתברות שסכום המספרים שיתקבלו בשתי הזריקות יהיה לכל הפחות 10?</p>
+          
+          
+          
+          <div class="choices-wrapper" id="choices-3">
+            
+            
+              <input type="radio" id="choice_3_0" name="q_3" value="0"> 
+              <label for="choice_3_0"><span dir="ltr">1/6</span></label><br>
+            
+              <input type="radio" id="choice_3_1" name="q_3" value="1"> 
+              <label for="choice_3_1"><span dir="ltr">1/12</span></label><br>
+            
+              <input type="radio" id="choice_3_2" name="q_3" value="2"> 
+              <label for="choice_3_2"><span dir="ltr">1/3</span></label><br>
+            
+              <input type="radio" id="choice_3_3" name="q_3" value="3"> 
+              <label for="choice_3_3"><span dir="ltr">5/36</span></label><br>
+            
+          </div>
+          
+          <button id="submit-btn-3" onclick="checkAnswer('3')">בדוק תשובה</button>
+          
+          <div id="feedback-3" class="feedback-text"></div>
+
+          <button id="hint-btn-3" class="btn-hint" style="display: none;" onclick="showHint('3')">הצג רמז</button>
+          <button id="solution-btn-3" class="btn-solution" style="display: none;" onclick="showSolution('3')">הצג פיתרון מלא</button>
+          
+          <div id="hint-text-3" class="hint-box">
+            <strong>רמז:</strong> רשמו את כל הזוגות האפשריים שסכומם הוא 10, 11 או 12 (למשל: 4 ו-6).
+            
+          </div>
+          
+          <div id="solution-text-3" class="solution-box">
+            <strong>פיתרון:</strong> מספר התוצאות האפשריות בזריקת שתי קוביות הוא 6 * 6 = 36. התוצאות שסכומן לפחות 10 הן: (4,6), (6,4), (5,5) עבור סכום 10. (5,6), (6,5) עבור סכום 11. (6,6) עבור סכום 12. סך הכל מצאנו 6 תוצאות מתאימות. ההסתברות לכך היא 6/36, שלאחר צמצום שווה ל- 1/6.
+          </div>
+
+        </div>
+      
+        <div class="card question-card" id="q-card-4" data-correct="0" data-attempts="0">
+          
+          <h2>שאלה 5</h2> 
+          <p class="question-text">בבנק מותקנות שתי מערכות אזעקה בלתי תלויות. ההסתברות שמערכת א' תפעל בזמן פריצה היא 0.9, וההסתברות שמערכת ב' תפעל היא 0.8. מהי ההסתברות שלפחות אחת מהמערכות תפעל בזמן הפריצה?</p>
+          
+          
+          
+          <div class="choices-wrapper" id="choices-4">
+            
+            
+              <input type="radio" id="choice_4_0" name="q_4" value="0"> 
+              <label for="choice_4_0"><span dir="ltr">0.98</span></label><br>
+            
+              <input type="radio" id="choice_4_1" name="q_4" value="1"> 
+              <label for="choice_4_1"><span dir="ltr">0.72</span></label><br>
+            
+              <input type="radio" id="choice_4_2" name="q_4" value="2"> 
+              <label for="choice_4_2"><span dir="ltr">0.85</span></label><br>
+            
+              <input type="radio" id="choice_4_3" name="q_4" value="3"> 
+              <label for="choice_4_3"><span dir="ltr">0.02</span></label><br>
+            
+          </div>
+          
+          <button id="submit-btn-4" onclick="checkAnswer('4')">בדוק תשובה</button>
+          
+          <div id="feedback-4" class="feedback-text"></div>
+
+          <button id="hint-btn-4" class="btn-hint" style="display: none;" onclick="showHint('4')">הצג רמז</button>
+          <button id="solution-btn-4" class="btn-solution" style="display: none;" onclick="showSolution('4')">הצג פיתרון מלא</button>
+          
+          <div id="hint-text-4" class="hint-box">
+            <strong>רמז:</strong> חשבו קודם מהי ההסתברות שאף אחת מהמערכות לא תפעל (המאורע המשלים).
+            
+          </div>
+          
+          <div id="solution-text-4" class="solution-box">
+            <strong>פיתרון:</strong> ההסתברות שמערכת א' לא תפעל היא 0.1, וההסתברות שמערכת ב' לא תפעל היא 0.2. כיוון שהן בלתי תלויות, ההסתברות שאף מערכת לא תפעל במקביל היא 0.1 * 0.2 = 0.02. לכן, ההסתברות שלפחות אחת מהן תפעל היא ההסתברות המשלימה: 1 - 0.02 = 0.98.
+          </div>
+
+        </div>
+      
+        <div class="card question-card" id="q-card-5" data-correct="1" data-attempts="0">
+          
+          <h2>שאלה 6</h2> 
+          <p class="question-text">סביבון חנוכה הוגן בעל 4 פאות שוות מסובב פעמיים. מהי ההסתברות שלא יתקבל האות 'נ' בשום סיבוב?</p>
+          
+          
+          
+          <div class="choices-wrapper" id="choices-5">
+            
+            
+              <input type="radio" id="choice_5_0" name="q_5" value="0"> 
+              <label for="choice_5_0"><span dir="ltr">1/16</span></label><br>
+            
+              <input type="radio" id="choice_5_1" name="q_5" value="1"> 
+              <label for="choice_5_1"><span dir="ltr">9/16</span></label><br>
+            
+              <input type="radio" id="choice_5_2" name="q_5" value="2"> 
+              <label for="choice_5_2"><span dir="ltr">1/2</span></label><br>
+            
+              <input type="radio" id="choice_5_3" name="q_5" value="3"> 
+              <label for="choice_5_3"><span dir="ltr">3/8</span></label><br>
+            
+          </div>
+          
+          <button id="submit-btn-5" onclick="checkAnswer('5')">בדוק תשובה</button>
+          
+          <div id="feedback-5" class="feedback-text"></div>
+
+          <button id="hint-btn-5" class="btn-hint" style="display: none;" onclick="showHint('5')">הצג רמז</button>
+          <button id="solution-btn-5" class="btn-solution" style="display: none;" onclick="showSolution('5')">הצג פיתרון מלא</button>
+          
+          <div id="hint-text-5" class="hint-box">
+            <strong>רמז:</strong> מהי ההסתברות לא לקבל 'נ' בסיבוב יחיד? זכרו שהסיבובים הם אירועים בלתי תלויים.
+            
+          </div>
+          
+          <div id="solution-text-5" class="solution-box">
+            <strong>פיתרון:</strong> בכל סיבוב, ההסתברות לקבל אות שאינה 'נ' היא 3/4. מכיוון שהסיבובים בלתי תלויים זה בזה, ההסתברות שלא תתקבל האות 'נ' בשני הסיבובים גם יחד היא המכפלה: (3/4) * (3/4) = 9/16.
+          </div>
+
+        </div>
+      
+        <div class="card question-card" id="q-card-6" data-correct="0" data-attempts="0">
+          
+          <h2>שאלה 7</h2> 
+          <p class="question-text">במגירה יש 4 גרביים שחורים ו-6 גרביים לבנים. אדם מוציא באקראי גרב אחד, ולאחר מכן מוציא גרב נוסף ללא החזרה. מהי ההסתברות שהוציא שני גרביים באותו הצבע?</p>
+          
+          
+            <div class="diagram-container">
+              
+                <div class="mermaid-safe" data-mermaid="graph TD
+    Start((התחלה)) --&gt;|4/10| B1(שחור)
+    Start --&gt;|6/10| W1(לבן)
+    B1 --&gt;|3/9| B2(שחור)
+    B1 --&gt;|6/9| W2(לבן)
+    W1 --&gt;|4/9| B3(שחור)
+    W1 --&gt;|5/9| W4(לבן)"></div>
+              
+            </div>
+          
+          
+          <div class="choices-wrapper" id="choices-6">
+            
+            
+              <input type="radio" id="choice_6_0" name="q_6" value="0"> 
+              <label for="choice_6_0"><span dir="ltr">7/15</span></label><br>
+            
+              <input type="radio" id="choice_6_1" name="q_6" value="1"> 
+              <label for="choice_6_1"><span dir="ltr">8/15</span></label><br>
+            
+              <input type="radio" id="choice_6_2" name="q_6" value="2"> 
+              <label for="choice_6_2"><span dir="ltr">1/2</span></label><br>
+            
+              <input type="radio" id="choice_6_3" name="q_6" value="3"> 
+              <label for="choice_6_3"><span dir="ltr">12/25</span></label><br>
+            
+          </div>
+          
+          <button id="submit-btn-6" onclick="checkAnswer('6')">בדוק תשובה</button>
+          
+          <div id="feedback-6" class="feedback-text"></div>
+
+          <button id="hint-btn-6" class="btn-hint" style="display: none;" onclick="showHint('6')">הצג רמז</button>
+          <button id="solution-btn-6" class="btn-solution" style="display: none;" onclick="showSolution('6')">הצג פיתרון מלא</button>
+          
+          <div id="hint-text-6" class="hint-box">
+            <strong>רמז:</strong> יש לחשב ולחבר שתי אפשרויות נפרדות: או ששני הגרביים שחורים, או ששניהם לבנים. שימו לב שכמות הגרביים הכוללת במגירה קטנה בשלב השני.
+            
+          </div>
+          
+          <div id="solution-text-6" class="solution-box">
+            <strong>פיתרון:</strong> ההסתברות לשני שחורים: בשלב ראשון 4/10, ובשלב שני נותרו 9 גרביים מתוכם 3 שחורים, לכן 3/9. מכפלתם (4/10)*(3/9) = 12/90. ההסתברות לשני לבנים: בשלב ראשון 6/10, ובשלב שני 5/9. מכפלתם (6/10)*(5/9) = 30/90. נחבר את ההסתברויות: 12/90 + 30/90 = 42/90. לאחר צמצום השבר ב-6, נקבל 7/15.
+          </div>
+
+        </div>
+      
+        <div class="card question-card" id="q-card-7" data-correct="0" data-attempts="0">
+          
+          <h2>שאלה 8</h2> 
+          <p class="question-text">נהג עובר בדרכו שני רמזורים בלתי תלויים. בכל רמזור, ההסתברות לאור ירוק היא 0.5, לצהוב 0.1, ולאדום 0.4. מהי ההסתברות שהנהג ייאלץ לעצור (כלומר יפגוש אור אדום) לכל הפחות פעם אחת מתוך שני הרמזורים?</p>
+          
+          
+          
+          <div class="choices-wrapper" id="choices-7">
+            
+            
+              <input type="radio" id="choice_7_0" name="q_7" value="0"> 
+              <label for="choice_7_0"><span dir="ltr">0.64</span></label><br>
+            
+              <input type="radio" id="choice_7_1" name="q_7" value="1"> 
+              <label for="choice_7_1"><span dir="ltr">0.16</span></label><br>
+            
+              <input type="radio" id="choice_7_2" name="q_7" value="2"> 
+              <label for="choice_7_2"><span dir="ltr">0.36</span></label><br>
+            
+              <input type="radio" id="choice_7_3" name="q_7" value="3"> 
+              <label for="choice_7_3"><span dir="ltr">0.5</span></label><br>
+            
+          </div>
+          
+          <button id="submit-btn-7" onclick="checkAnswer('7')">בדוק תשובה</button>
+          
+          <div id="feedback-7" class="feedback-text"></div>
+
+          <button id="hint-btn-7" class="btn-hint" style="display: none;" onclick="showHint('7')">הצג רמז</button>
+          <button id="solution-btn-7" class="btn-solution" style="display: none;" onclick="showSolution('7')">הצג פיתרון מלא</button>
+          
+          <div id="hint-text-7" class="hint-box">
+            <strong>רמז:</strong> הדרך היעילה ביותר היא לחשב תחילה את ההסתברות שהנהג לא ייעצר באף אחד מהרמזורים (יפגוש רק ירוק/צהוב), ולהשתמש במאורע המשלים.
+            
+          </div>
+          
+          <div id="solution-text-7" class="solution-box">
+            <strong>פיתרון:</strong> ההסתברות לא לפגוש אור אדום ברמזור בודד (כלומר לקבל ירוק או צהוב) היא 0.5 + 0.1 = 0.6. ההסתברות לא לפגוש אור אדום בשני הרמזורים ברצף היא 0.6 * 0.6 = 0.36. המאורע 'לפגוש אדום לכל הפחות פעם אחת' הוא המאורע המשלים לכך, ולכן ההסתברות היא 1 - 0.36 = 0.64.
+          </div>
+
+        </div>
+      
+        <div class="card question-card" id="q-card-8" data-correct="0" data-attempts="0">
+          
+          <h2>שאלה 9</h2> 
+          <p class="question-text">תלמיד ניגש לשני מבחנים. ההסתברות שיעבור את מבחן א' היא 0.7, וההסתברות שיעבור את מבחן ב' היא 0.6. ההצלחות במבחנים הן בלתי תלויות זו בזו. מהי ההסתברות שהתלמיד יעבור לכל היותר מבחן אחד?</p>
+          
+          
+          
+          <div class="choices-wrapper" id="choices-8">
+            
+            
+              <input type="radio" id="choice_8_0" name="q_8" value="0"> 
+              <label for="choice_8_0"><span dir="ltr">0.58</span></label><br>
+            
+              <input type="radio" id="choice_8_1" name="q_8" value="1"> 
+              <label for="choice_8_1"><span dir="ltr">0.42</span></label><br>
+            
+              <input type="radio" id="choice_8_2" name="q_8" value="2"> 
+              <label for="choice_8_2"><span dir="ltr">0.88</span></label><br>
+            
+              <input type="radio" id="choice_8_3" name="q_8" value="3"> 
+              <label for="choice_8_3"><span dir="ltr">0.3</span></label><br>
+            
+          </div>
+          
+          <button id="submit-btn-8" onclick="checkAnswer('8')">בדוק תשובה</button>
+          
+          <div id="feedback-8" class="feedback-text"></div>
+
+          <button id="hint-btn-8" class="btn-hint" style="display: none;" onclick="showHint('8')">הצג רמז</button>
+          <button id="solution-btn-8" class="btn-solution" style="display: none;" onclick="showSolution('8')">הצג פיתרון מלא</button>
+          
+          <div id="hint-text-8" class="hint-box">
+            <strong>רמז:</strong> הניסוח 'לכל היותר מבחן אחד' כולל את המצבים בהם הוא עובר 0 מבחנים או מבחן 1. שקלו מהו המצב היחיד שלא נכלל בהגדרה זו (המאורע המשלים).
+            
+          </div>
+          
+          <div id="solution-text-8" class="solution-box">
+            <strong>פיתרון:</strong> המאורע היחיד שלא נכלל ב'לכל היותר מבחן אחד' הוא המצב בו התלמיד עובר את שני המבחנים גם יחד. ההסתברות לעבור את שניהם היא 0.7 * 0.6 = 0.42. ההסתברות לעבור לכל היותר מבחן אחד היא ההסתברות המשלימה למצב זה: 1 - 0.42 = 0.58.
+          </div>
+
+        </div>
+      
+        <div class="card question-card" id="q-card-9" data-correct="0" data-attempts="0">
+          
+          <h2>שאלה 10</h2> 
+          <p class="question-text">ההסתברות שירד גשם ביום חורפי מסוים היא 0.2 (הנח שהימים בלתי תלויים זה בזה). מהי ההסתברות שבמהלך יומיים רצופים, ירד גשם לכל הפחות ביום אחד?</p>
+          
+          
+          
+          <div class="choices-wrapper" id="choices-9">
+            
+            
+              <input type="radio" id="choice_9_0" name="q_9" value="0"> 
+              <label for="choice_9_0"><span dir="ltr">0.36</span></label><br>
+            
+              <input type="radio" id="choice_9_1" name="q_9" value="1"> 
+              <label for="choice_9_1"><span dir="ltr">0.04</span></label><br>
+            
+              <input type="radio" id="choice_9_2" name="q_9" value="2"> 
+              <label for="choice_9_2"><span dir="ltr">0.64</span></label><br>
+            
+              <input type="radio" id="choice_9_3" name="q_9" value="3"> 
+              <label for="choice_9_3"><span dir="ltr">0.4</span></label><br>
+            
+          </div>
+          
+          <button id="submit-btn-9" onclick="checkAnswer('9')">בדוק תשובה</button>
+          
+          <div id="feedback-9" class="feedback-text"></div>
+
+          <button id="hint-btn-9" class="btn-hint" style="display: none;" onclick="showHint('9')">הצג רמז</button>
+          <button id="solution-btn-9" class="btn-solution" style="display: none;" onclick="showSolution('9')">הצג פיתרון מלא</button>
+          
+          <div id="hint-text-9" class="hint-box">
+            <strong>רמז:</strong> חשבו תחילה על ההסתברות שלא ירד גשם כלל בשני הימים ברצף, ואז השתמשו במאורע המשלים.
+            
+          </div>
+          
+          <div id="solution-text-9" class="solution-box">
+            <strong>פיתרון:</strong> ההסתברות ליום ללא גשם היא 1 - 0.2 = 0.8. מכיוון שהימים בלתי תלויים, ההסתברות ליומיים רצופים ללא גשם כלל היא 0.8 * 0.8 = 0.64. המאורע 'ירד גשם לכל הפחות ביום אחד' הוא המשלים לכך. לכן החישוב הוא: 1 - 0.64 = 0.36.
+          </div>
+
+        </div>
+      
+  </div>
+
+  <div class="nav-controls">
+      <button id="btn-next" onclick="nextQuestion()">הבא</button>
+      <span id="question-counter" class="question-counter">שאלה 1 מתוך X</span>
+      <button id="btn-prev" onclick="prevQuestion()" disabled>הקודם</button>
+  </div>
+  
+  <button id="btn-submit-all" class="btn-submit-all" style="display: none;" onclick="submitAllExercises()">שלח תשובות לסיום</button>
+</div>
+
+<div id="summary-page" class="card" style="display: none; text-align: center;">
+    <h2 style="border-bottom: none; font-size: 2em; color: #2c3e50;">סיכום תרגול</h2>
+    <p style="font-size: 1.2em; color: #555;">התשובות שלך נשמרו. להלן הפירוט:</p>
+    
+    <div class="stats-container">
+        <div class="stat-box stat-success">
+            <div class="stat-value" id="stat-success">0</div>
+            <div class="stat-label">הצלחות</div>
+        </div>
+        <div class="stat-box stat-fail">
+            <div class="stat-value" id="stat-fail">0</div>
+            <div class="stat-label">שגיאות</div>
+        </div>
+        <div class="stat-box stat-unanswered">
+            <div class="stat-value" id="stat-unanswered">0</div>
+            <div class="stat-label">לא נענו</div>
+        </div>
+    </div>
+</div>
+
+<script>
+  let studentData = {};
+  
+  let currentQuestionIndex = 0;
+  const totalQuestions = 10;
+
+  window.onload = function() {
+      let today = new Date();
+      document.getElementById('execution_date').value = today.toLocaleDateString('he-IL');
+      renderMermaidSafely();
+  };
+
+  async function renderMermaidSafely() {
+      const blocks = document.querySelectorAll('.mermaid-safe');
+      if (!blocks.length || !window.mermaid) {
+          return;
+      }
+
+      for (let i = 0; i < blocks.length; i++) {
+          const block = blocks[i];
+          const source = block.getAttribute('data-mermaid') || '';
+          if (!source.trim()) {
+              block.parentElement.style.display = 'none';
+              continue;
+          }
+
+          try {
+              const renderId = `mermaid-${i}-${Date.now()}`;
+              const { svg } = await window.mermaid.render(renderId, source);
+              block.innerHTML = svg;
+          } catch (error) {
+              console.warn('Skipping invalid drawing_code for a question:', error);
+              block.parentElement.style.display = 'none';
+          }
+      }
+  }
+
+  function validateAndStart() {
+      let isDevMode = true;
+      
+      let name = document.getElementById('student_name').value.trim();
+      let email = document.getElementById('student_email').value.trim();
+      let sClass = document.getElementById('student_class').value.trim();
+      let school = document.getElementById('student_school').value.trim();
+      let city = document.getElementById('student_city').value.trim();
+
+      if (isDevMode) {
+          studentData = {
+              name: name || "משתמש פיתוח", email: email || "dev@test.com", class: sClass || "dev",
+              school: school || "dev school", city: city || "dev city", date: document.getElementById('execution_date').value
+          };
+          startQuiz();
+          return; 
+      }
+
+      let isValid = true;
+      document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+
+      if (!name) { document.getElementById('err_name').style.display = 'block'; isValid = false; }
+      if (!school) { document.getElementById('err_school').style.display = 'block'; isValid = false; }
+      if (!city) { document.getElementById('err_city').style.display = 'block'; isValid = false; }
+
+      let emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email || !emailRegex.test(email)) {
+          document.getElementById('err_email').style.display = 'block';
+          isValid = false;
+      }
+
+      let hebrewRegex = /[א-ת]/;
+      let numberRegex = /\d/;
+      if (!sClass || !hebrewRegex.test(sClass) || !numberRegex.test(sClass)) {
+          document.getElementById('err_class').style.display = 'block';
+          isValid = false;
+      }
+
+      if (isValid) {
+          studentData = { name: name, email: email, class: sClass, school: school, city: city, date: document.getElementById('execution_date').value };
+          startQuiz();
+      }
+  }
+
+  function startQuiz() {
+      document.getElementById('registration-page').style.display = 'none';
+      document.getElementById('quiz-page').style.display = 'block';
+      showQuestion(0); 
+  }
+
+  function showQuestion(index) {
+      let cards = document.querySelectorAll('.question-card');
+      cards.forEach(card => card.style.display = 'none');
+      
+      if (cards[index]) {
+          cards[index].style.display = 'block';
+      }
+      
+      document.getElementById('question-counter').innerText = `שאלה ${index + 1} מתוך ${totalQuestions}`;
+      
+      document.getElementById('btn-prev').disabled = (index === 0);
+      
+      if (index === totalQuestions - 1) {
+          document.getElementById('btn-next').style.display = 'none';
+          document.getElementById('btn-submit-all').style.display = 'block';
+      } else {
+          document.getElementById('btn-next').style.display = 'inline-block';
+          document.getElementById('btn-submit-all').style.display = 'none';
+      }
+  }
+
+  function nextQuestion() {
+      if (currentQuestionIndex < totalQuestions - 1) {
+          currentQuestionIndex++;
+          showQuestion(currentQuestionIndex);
+      }
+  }
+
+  function prevQuestion() {
+      if (currentQuestionIndex > 0) {
+          currentQuestionIndex--;
+          showQuestion(currentQuestionIndex);
+      }
+  }
+
+  function checkAnswer(questionId) {
+    let card = document.getElementById("q-card-" + questionId);
+    let correctIndex = card.getAttribute("data-correct");
+    let attempts = parseInt(card.getAttribute("data-attempts"));
+    let selectedOption = document.querySelector(`input[name="q_${questionId}"]:checked`);
+    let feedbackEl = document.getElementById("feedback-" + questionId);
+    
+    if (!selectedOption) {
+      feedbackEl.style.color = "#c0392b";
+      feedbackEl.innerText = "אנא בחר/י תשובה קודם.";
+      return;
+    }
+
+    attempts += 1;
+    card.setAttribute("data-attempts", attempts);
+
+    if (selectedOption.value === correctIndex) {
+      feedbackEl.style.color = "#1e8449"; 
+      feedbackEl.innerText = "נכון! כל הכבוד.";
+      disableChoices(questionId);
+      document.getElementById("submit-btn-" + questionId).style.display = "none";
+      document.getElementById("solution-btn-" + questionId).style.display = "inline-block";
+    } else {
+      feedbackEl.style.color = "#c0392b"; 
+      
+      if (attempts === 1) {
+          feedbackEl.innerText = "לא נכון. נסה/י שוב!";
+          document.getElementById("hint-btn-" + questionId).style.display = "inline-block";
+      } else if (attempts >= 2) { 
+          feedbackEl.innerText = "לא נכון.";
+          document.getElementById("solution-btn-" + questionId).style.display = "inline-block";
+          disableChoices(questionId); 
+          document.getElementById("submit-btn-" + questionId).style.display = "none";
+      }
+    }
+  }
+
+  function showHint(questionId) {
+    document.getElementById("hint-text-" + questionId).style.display = "block";
+    document.getElementById("hint-btn-" + questionId).style.display = "none";
+  }
+
+  function showSolution(questionId) {
+    document.getElementById("solution-text-" + questionId).style.display = "block";
+    document.getElementById("solution-btn-" + questionId).style.display = "none";
+    document.getElementById("submit-btn-" + questionId).style.display = "none";
+    disableChoices(questionId); 
+  }
+
+  function disableChoices(questionId) {
+    let radios = document.querySelectorAll(`input[name="q_${questionId}"]`);
+    radios.forEach(radio => radio.disabled = true);
+  }
+
+  // NEW: Calculates statistics dynamically when submitting
+  function submitAllExercises() {
+      let successCount = 0;
+      let failCount = 0;
+      let unansweredCount = 0;
+
+      let cards = document.querySelectorAll('.question-card');
+      
+      cards.forEach(card => {
+          let qId = card.id.replace('q-card-', '');
+          let correctIndex = card.getAttribute("data-correct");
+          let selectedOption = document.querySelector(`input[name="q_${qId}"]:checked`);
+
+          if (!selectedOption) {
+              unansweredCount++;
+          } else if (selectedOption.value === correctIndex) {
+              successCount++;
+          } else {
+              failCount++;
+          }
+      });
+
+      // Update the UI
+      document.getElementById('stat-success').innerText = successCount;
+      document.getElementById('stat-fail').innerText = failCount;
+      document.getElementById('stat-unanswered').innerText = unansweredCount;
+
+      // Save to our master data object for future database integration
+      studentData.stats = {
+          success: successCount,
+          fail: failCount,
+          unanswered: unansweredCount
+      };
+
+      // Transition to final page
+      document.getElementById('quiz-page').style.display = 'none';
+      document.getElementById('summary-page').style.display = 'block';
+  }
+</script>
+</body>
+</html>
